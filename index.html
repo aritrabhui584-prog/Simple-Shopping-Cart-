@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CartNest - A premium simple shopping cart website featuring catalog browsing, live search, category filtering, a slide-out cart drawer, and interactive checkout.">
+    <title>CartNest 🛒 | Premium Shopping Cart</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Link Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+    <!-- Overlay for closing drawer/modals -->
+    <div class="overlay" id="overlay" onclick="closeAllOverlays()"></div>
+
+    <!-- Header Navigation -->
+    <header class="header">
+        <div class="header-container">
+            <a href="#" class="logo" id="logo-link">
+                <span>Cart</span>Nest <span class="logo-emoji">🛒</span>
+            </a>
+
+            <!-- Search Bar -->
+            <div class="search-container">
+                <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" id="search-input" placeholder="Search premium products..." autocomplete="off">
+            </div>
+
+            <!-- Controls Group -->
+            <div class="header-controls">
+                <!-- Theme Toggle Button -->
+                <button class="control-btn" id="theme-toggle" aria-label="Toggle dark/light theme" onclick="toggleTheme()">
+                    <!-- Sun Icon (shows in Dark Mode) -->
+                    <svg class="theme-icon sun-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+                    <!-- Moon Icon (shows in Light Mode) -->
+                    <svg class="theme-icon moon-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
+                </button>
+
+                <!-- Cart Button -->
+                <button class="cart-btn" id="cart-trigger" aria-label="Open shopping cart" onclick="toggleCart(true)">
+                    <div class="cart-icon-wrapper">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg>
+                        <span class="cart-badge" id="cart-badge">0</span>
+                    </div>
+                    <span class="cart-btn-text">Cart</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-content">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-content">
+                <span class="hero-tag">Summer Collection 2026</span>
+                <h1 class="hero-title">Elevate Your Daily Living</h1>
+                <p class="hero-subtitle">Discover a curated space of minimalist, premium-grade electronics and design-focused fashion essentials.</p>
+            </div>
+            <div class="hero-gradient-orb"></div>
+        </section>
+
+        <!-- Catalog Container -->
+        <section class="catalog">
+            <div class="catalog-header">
+                <div class="catalog-title-group">
+                    <h2 class="section-title">Explore Collection</h2>
+                    <p class="section-subtitle" id="results-count">Showing all products</p>
+                </div>
+                
+                <!-- Category Filtering -->
+                <div class="filters-container" id="category-filters">
+                    <!-- Filters injected by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Products Grid -->
+            <div class="products-grid" id="products-grid">
+                <!-- Products dynamically rendered here -->
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <p>Loading products...</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Cart Drawer -->
+    <aside class="cart-drawer" id="cart-drawer">
+        <div class="cart-drawer-header">
+            <div class="cart-drawer-title">
+                <h3>Shopping Cart</h3>
+                <span class="cart-drawer-count" id="cart-drawer-count">(0 items)</span>
+            </div>
+            <button class="close-btn" aria-label="Close cart" onclick="toggleCart(false)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+        </div>
+
+        <!-- Cart Items List -->
+        <div class="cart-items-container" id="cart-items-list">
+            <!-- Cart items dynamically rendered here -->
+        </div>
+
+        <!-- Cart Summary Footer -->
+        <div class="cart-drawer-footer">
+            <!-- Coupon Code Section -->
+            <div class="coupon-section">
+                <div class="coupon-input-group">
+                    <input type="text" id="coupon-input" placeholder="Promo code (e.g. SAVE10)" autocomplete="off">
+                    <button class="btn btn-secondary" onclick="applyCoupon()">Apply</button>
+                </div>
+                <div class="coupon-feedback" id="coupon-feedback"></div>
+                <div class="coupon-catalog">
+                    <span class="coupon-catalog-title">Available Offers:</span>
+                    <div class="coupon-pills">
+                        <button class="coupon-pill-btn" onclick="selectCouponCode('SAVE10')">SAVE10 (10%)</button>
+                        <button class="coupon-pill-btn" onclick="selectCouponCode('SAVE20')">SAVE20 (20%)</button>
+                        <button class="coupon-pill-btn" onclick="selectCouponCode('CARTNEST')">CARTNEST (15%)</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Price Breakdown -->
+            <div class="price-breakdown">
+                <div class="price-row">
+                    <span>Subtotal</span>
+                    <span id="cart-subtotal">₹0</span>
+                </div>
+                <div class="price-row discount-row" id="discount-row" style="display: none;">
+                    <span>Discount (<span id="discount-percent">0</span>%)</span>
+                    <span id="cart-discount">-₹0</span>
+                </div>
+                <div class="price-row total-row">
+                    <span>Total</span>
+                    <span id="cart-total">₹0</span>
+                </div>
+            </div>
+
+            <!-- Checkout Action Button -->
+            <button class="btn btn-primary btn-block checkout-btn" id="checkout-btn" onclick="openCheckoutModal()">
+                <span>Proceed to Checkout</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Checkout Modal -->
+    <div class="modal" id="checkout-modal">
+        <!-- Modal Content State 1: Form -->
+        <div class="modal-body" id="checkout-form-container">
+            <div class="modal-header">
+                <h3>Complete Your Order</h3>
+                <button class="close-btn" aria-label="Close modal" onclick="closeCheckoutModal()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            
+            <form id="checkout-form" onsubmit="handleCheckoutSubmit(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="checkout-name">Full Name</label>
+                        <input type="text" id="checkout-name" required placeholder="John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label for="checkout-email">Email Address</label>
+                        <input type="email" id="checkout-email" required placeholder="john@example.com">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="checkout-address">Shipping Address</label>
+                        <input type="text" id="checkout-address" required placeholder="123 Luxury Ave, Apt 4B">
+                    </div>
+                    <div class="form-group">
+                        <label for="checkout-city">City</label>
+                        <input type="text" id="checkout-city" required placeholder="New York">
+                    </div>
+                    <div class="form-group">
+                        <label for="checkout-zip">ZIP / Postal Code</label>
+                        <input type="text" id="checkout-zip" required placeholder="10001">
+                    </div>
+                </div>
+
+                <div class="modal-summary">
+                    <span class="modal-summary-label">Order Total:</span>
+                    <span class="modal-summary-value" id="checkout-modal-total">₹0</span>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeCheckoutModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Place Order</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Modal Content State 2: Success Screen -->
+        <div class="modal-body success-body" id="checkout-success-container" style="display: none;">
+            <div class="success-icon-wrapper">
+                <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            </div>
+            <h2>Order Placed Successfully!</h2>
+            <p>Thank you for shopping with CartNest. We've sent a receipt details and shipping information to your email.</p>
+            <div class="order-details-card">
+                <div>Order Number: <strong id="order-number">#CN-29481</strong></div>
+                <div>Estimated Delivery: <strong>3-5 Business Days</strong></div>
+            </div>
+            <button class="btn btn-primary" onclick="closeCheckoutSuccess()">Continue Shopping</button>
+        </div>
+    </div>
+
+    <!-- Quick View Modal -->
+    <div class="modal quickview-modal-width" id="quickview-modal">
+        <div class="modal-body quickview-body">
+            <button class="close-btn quickview-close" aria-label="Close details" onclick="closeQuickViewModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+            <div class="quickview-grid">
+                <div class="quickview-img-container" id="quickview-img-container">
+                    <!-- Dynamic product image or fallback -->
+                </div>
+                <div class="quickview-info">
+                    <span class="product-category-badge" id="quickview-category">Category</span>
+                    <h2 id="quickview-name">Product Name</h2>
+                    <div class="product-rating" id="quickview-rating">
+                        <!-- Dynamic rating stars -->
+                    </div>
+                    <p class="quickview-desc" id="quickview-desc">Product description goes here.</p>
+                    <div class="quickview-price-row">
+                        <span class="product-price" id="quickview-price">₹0</span>
+                        <button class="btn btn-primary" id="quickview-add-btn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg>
+                            <span>Add to Cart</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <p>&copy; 2026 CartNest. Designed for visual excellence and premium user experiences.</p>
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#">Support</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Link Script -->
+    <script src="script.js"></script>
+</body>
+</html>
